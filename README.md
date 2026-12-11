@@ -46,6 +46,7 @@ The configured schema matches the sample CSV provided in the conversation. Numer
 
 ```json
 {
+  "_token": "<CSRF token>",
   "data": [
     {
       "ID_indikator": "01-00-00-00-00-01",
@@ -71,6 +72,26 @@ The configured schema matches the sample CSV provided in the conversation. Numer
 The application sends one HTTP POST per batch. The batch size is configurable
 in the GUI. The endpoint must accept the JSON envelope shown above, or you must
 adapt `build_payload()` in `app/services/transform_service.py`.
+
+### CSRF token (Laravel)
+
+Before the first batch is uploaded, the app sends `GET <origin>/pcpy/getcsrft`,
+where `<origin>` is taken from the upload endpoint. For example, an upload to
+`https://api.example.com/api/pcpy/upload` fetches the token from
+`https://api.example.com/pcpy/getcsrft`. The response must be JSON containing:
+
+```json
+{ "csrf_token": "ZuCQAsez..." }
+```
+
+The token is added to every request body as `"_token"` (the Laravel convention)
+and also sent as the `X-CSRF-TOKEN` header. If the API replies with HTTP 419
+(token expired), the app refreshes the token once and retries that batch.
+
+The path, response field, payload field, and header name are configurable in
+`app/core/config.py` (`CSRF_PATH`, `CSRF_RESPONSE_FIELD`, `CSRF_PAYLOAD_FIELD`,
+`CSRF_HEADER_NAME`). If your API expects the token in a differently named field,
+change `CSRF_PAYLOAD_FIELD`.
 
 ## 4. Run tests
 
@@ -119,7 +140,7 @@ If you specifically need a single file, change the PyInstaller command to
   Add retries only if the API supports idempotency keys or another deduplication
   mechanism.
 - Logs are written to the user's application data directory. They do not include
-  the password or Authorization header.
+  the password, Authorization header, or CSRF token.
 - For large CSV files, the app reads in chunks. It does a lightweight CSV row
   count first so it can show percentage progress.
 - The sample schema is illustrative. Confirm exact column names, data types,

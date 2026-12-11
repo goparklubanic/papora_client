@@ -10,6 +10,11 @@ def process_csv(file_path, api_service, batch_size, progress_callback,
     failed_batches = 0
     total_batches = (total_rows + batch_size - 1) // batch_size
 
+    # Laravel requires a CSRF token for the upload; obtain it once up front.
+    status_callback("Requesting CSRF token...")
+    api_service.fetch_csrf_token()
+    status_callback("CSRF token acquired.")
+
     for batch_number, frame in enumerate(
         iter_csv_batches(file_path, batch_size), start=1
     ):

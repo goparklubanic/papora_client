@@ -26,6 +26,15 @@ MAX_BATCH_SIZE = 5000
 CONNECT_TIMEOUT_SECONDS = 10
 READ_TIMEOUT_SECONDS = 60
 
+# CSRF protection for the Laravel endpoint.
+# The token is fetched from <origin>/pcpy/getcsrft, where <origin> is taken
+# from the upload endpoint (for example https://host/api/upload ->
+# https://host/pcpy/getcsrft).
+CSRF_PATH = "/pcpy/getcsrft"
+CSRF_RESPONSE_FIELD = "csrf_token"
+CSRF_PAYLOAD_FIELD = "_token"
+CSRF_HEADER_NAME = "X-CSRF-TOKEN"
+
 
 @dataclass(frozen=True)
 class ApiSettings:
